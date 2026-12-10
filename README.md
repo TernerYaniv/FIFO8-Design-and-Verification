@@ -1,6 +1,6 @@
 # FIFO8 — RTL Design & Verification
 
-This repository documents a synchronous FIFO design in Verilog, focusing on hierarchical structural implementation and modular verification methodologies. Developed by Yaniv Terner and originally hosted on a separate GitHub account; original commit history is preserved.
+This repository documents a synchronous FIFO design in Verilog, focusing on hierarchical structural implementation and modular verification methodologies. Developed by Yaniv Terner.
 
 ---
 
