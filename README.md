@@ -1,10 +1,10 @@
-# Digital Design & Verification Projects
+# FIFO8 — RTL Design & Verification
 
-This repository showcases specialized Verilog designs, focusing on hierarchical structural implementation and modular verification methodologies.
+This repository documents a synchronous FIFO design in Verilog, focusing on hierarchical structural implementation and modular verification methodologies. Imported from the original [Self-verilog-projects repository](https://github.com/EyalSchiff/Self-verilog-projects); original commit history is preserved.
 
 ---
 
-## 1. Smart FIFO8 (64-bit x 8-entry)
+## Smart FIFO8 (64-bit x 8-entry)
 A high-performance synchronous FIFO memory system. This project demonstrates the design and validation of a complex storage element by cross-verifying a gate-level structural model against a behavioral golden reference.
 
 ### Interface Signals:
@@ -26,44 +26,7 @@ The system was validated using an optimized, high-stress testbench designed to c
 3. **Full-State Throughput:** Executed multiple simultaneous Read/Write cycles while the FIFO was at maximum capacity (`full=1`). This confirmed the system's ability to maintain peak throughput without dropping flags or corrupting pointers.
 4. **Reset Recovery:** Applied an asynchronous reset during active high-load operations, verifying immediate synchronization and correct data retrieval from the first address post-reset.
 
-![FIFO8 Verification Waveform](https://raw.githubusercontent.com/EyalSchiff/Self-verilog-projects/main/FIFO8/fifo8_structural/fifo8_struct_waveform.png)
-
----
-
-## 2. Hierarchical Locker16 System
-A 16-bit priority-based resource management system emphasizing modularity, pre-planned component reuse, and structural hardware constraints.
-
-### Component-Based Hierarchy:
-1. **Primitive Layer:** Custom-designed **SR Flip-Flops (SRFF)** with gate-level logic.
-2. **Locker4 Module:** A 4-bit unit integrating **Decoder/Encoder** logic with state storage.
-3. **Locker16 (Top Level):** A 16-bit architecture realized by interconnecting four Locker4 modules via a priority-bus.
-
-### Design Philosophy & Structural Arbitration:
-Unlike behavioral models, this structural design exhibits **State-Dependent Arbitration** during concurrent operations, a direct result of the underlying SRFF architecture.
-
-### Critical Edge-Case Validation (Testbench Results):
-The Locker16 testbench was designed to challenge the structural logic and ensure robustness in critical scenarios:
-
-1. **State-Dependent Arbitration (Simultaneous Pop & Push):**
-    * **The Scenario:** A simultaneous request to occupy (`pop_valid`) and release (`push_valid`) the same locker address.
-    * **Observation:** The outcome depends on the current state of the cell.
-    * **Initial Empty State:** If the locker is empty, the `Pop` operation (Set) prevails as per system definition, allowing the locker to be caught.
-    * **Initial Full State:** If the locker is already full, the structural **Reset-Priority** takes over. The `Push` signal (Reset) overrides the `Pop`, resulting in the locker being released.
-    * **Result:** This dual-logic ensures the system gracefully handles hand-offs based on resource availability.
-
-2. **Saturation & Overflow Protection:**
-    * **Scenario:** Filling the system to 100% capacity (16/16 lockers) and attempting an additional `Pop` allocation.
-    * **Result:** The `pop_ready` signal transitions to `0` asynchronously, blocking further requests and protecting existing occupied lockers from being overwritten.
-
-3. **Parallel Independence (Multi-Address Concurrency):**
-    * **Scenario:** Executing different operations on different addresses simultaneously (e.g., Releasing Locker 10 while Popping Locker 13).
-    * **Result:** Confirmed that the Push-Decoder and Pop-Encoder operate on independent data paths, proving structural isolation across the hierarchy.
-
-4. **Dynamic Priority Integrity:**
-    * **Scenario:** Releasing lockers in a non-sequential order (e.g., addresses 5, 9, 13).
-    * **Result:** The Priority Encoder immediately updated `pop_address` to point to the highest available index (13) without requiring additional clock cycles.
-
-![Locker16 Waveform](https://raw.githubusercontent.com/EyalSchiff/Self-verilog-projects/main/Lockers_16/Locker16_waveform.png)
+![FIFO8 Verification Waveform](./FIFO8/fifo8_structural/fifo8_struct_waveform.png)
 
 ---
 
